@@ -5,7 +5,7 @@ import type { Principal } from '../auth/principal.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { RequirePermissions } from '../common/decorators/permissions.decorator.js';
 import { ReqMeta, type RequestMeta } from '../common/decorators/request-meta.decorator.js';
-import { organisationSettingsSchema, updateSequenceSchema, type OrganisationSettingsDto, type UpdateSequenceDto } from './settings.schemas.js';
+import { invoicingSettingsSchema, organisationSettingsSchema, updateSequenceSchema, type InvoicingSettingsDto, type OrganisationSettingsDto, type UpdateSequenceDto } from './settings.schemas.js';
 import { SettingsService } from './settings.service.js';
 
 @ApiTags('settings')
@@ -24,6 +24,19 @@ export class SettingsController {
   @RequirePermissions('settings.manage')
   updateOrganisation(@CurrentUser() actor: Principal, @Body({ schema: organisationSettingsSchema }) dto: OrganisationSettingsDto, @ReqMeta() meta: RequestMeta) {
     return this.settings.updateOrganisation(actor, dto, meta);
+  }
+
+  @Get('invoicing')
+  @RequirePermissions('settings.read')
+  @ApiOperation({ summary: 'Invoice payment instructions, footer note and default GST rate' })
+  invoicing() {
+    return this.settings.getInvoicing();
+  }
+
+  @Put('invoicing')
+  @RequirePermissions('settings.manage')
+  updateInvoicing(@CurrentUser() actor: Principal, @Body({ schema: invoicingSettingsSchema }) dto: InvoicingSettingsDto, @ReqMeta() meta: RequestMeta) {
+    return this.settings.updateInvoicing(actor, dto, meta);
   }
 
   @Get('sequences')

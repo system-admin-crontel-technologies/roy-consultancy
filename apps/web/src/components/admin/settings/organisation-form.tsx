@@ -51,7 +51,7 @@ export function OrganisationForm({ initial, timezones }: { initial: Organisation
         <Field label="Email" htmlFor="o-email"><Input id="o-email" type="email" value={s.email} onChange={(e) => setS({ ...s, email: e.target.value })} /></Field>
         <Field label="Phone" htmlFor="o-phone"><Input id="o-phone" value={s.phone} onChange={(e) => setS({ ...s, phone: e.target.value })} /></Field>
         <Field label="Address" htmlFor="o-addr" hint="One line per row." className="sm:col-span-2"><Textarea id="o-addr" value={s.addressText} onChange={(e) => setS({ ...s, addressText: e.target.value })} /></Field>
-        <Field label="GSTIN" htmlFor="o-gstin" hint="Shown on invoices once the finance module is enabled."><Input id="o-gstin" maxLength={15} value={s.gstin} onChange={(e) => setS({ ...s, gstin: e.target.value.toUpperCase() })} /></Field>
+        <Field label="GSTIN" htmlFor="o-gstin" hint="Printed on tax invoices (with GST)."><Input id="o-gstin" maxLength={15} value={s.gstin} onChange={(e) => setS({ ...s, gstin: e.target.value.toUpperCase() })} /></Field>
         <Field label="Timezone" htmlFor="o-tz">
           <Select id="o-tz" value={s.timezone} onChange={(e) => setS({ ...s, timezone: e.target.value })}>{timezones.map((tz) => <option key={tz} value={tz}>{tz}</option>)}</Select>
         </Field>

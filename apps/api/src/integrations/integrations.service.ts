@@ -10,6 +10,7 @@ import type { RequestMeta } from '../common/decorators/request-meta.decorator.js
 import type { Env } from '../config/env.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { IntegrationStatus } from '../generated/prisma/enums.js';
+import { WhatsAppService } from '../applications/whatsapp.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateIntegrationDto } from './integrations.schemas.js';
@@ -21,6 +22,7 @@ export class IntegrationsService {
     private readonly audit: AuditService,
     private readonly mail: MailService,
     private readonly config: ConfigService<Env, true>,
+    private readonly whatsapp: WhatsAppService,
   ) {}
 
   async list(): Promise<IntegrationSummary[]> {
@@ -120,6 +122,9 @@ export class IntegrationsService {
         await clamPing(host, this.config.get('CLAMAV_PORT', { infer: true }));
         return;
       }
+      case 'WHATSAPP':
+        await this.whatsapp.probe();
+        return;
       default:
         throw new Error('No automated health check is available for this integration; verify it manually.');
     }

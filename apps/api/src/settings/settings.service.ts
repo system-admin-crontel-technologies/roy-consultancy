@@ -5,9 +5,11 @@ import type { Principal } from '../auth/principal.js';
 import type { RequestMeta } from '../common/decorators/request-meta.decorator.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { organisationSettingsSchema, type OrganisationSettingsDto, type UpdateSequenceDto } from './settings.schemas.js';
+import { invoicingSettingsSchema, organisationSettingsSchema, type InvoicingSettingsDto, type OrganisationSettingsDto, type UpdateSequenceDto } from './settings.schemas.js';
 
 export const ORG_SETTINGS_KEY = 'organisation';
+export const INVOICING_SETTINGS_KEY = 'invoicing';
+export const DEFAULT_INVOICING_SETTINGS: InvoicingSettingsDto = { paymentInstructions: '', footerNote: '', defaultGstRatePercent: 18 };
 
 export const DEFAULT_ORG_SETTINGS: OrganisationSettings = {
   name: 'Roy Consultancy',
@@ -48,6 +50,26 @@ export class SettingsService {
         update: { value: dto as Prisma.InputJsonValue, updatedById: actor.userId },
       });
       await this.audit.record({ tx, actor, meta, action: 'settings.organisation.update', resourceType: 'system_setting', resourceId: ORG_SETTINGS_KEY, before, after: dto });
+    });
+    return dto;
+  }
+
+  async getInvoicing(): Promise<InvoicingSettingsDto> {
+    const row = await this.prisma.systemSetting.findUnique({ where: { key: INVOICING_SETTINGS_KEY } });
+    if (!row) return DEFAULT_INVOICING_SETTINGS;
+    const parsed = invoicingSettingsSchema.safeParse(row.value);
+    return parsed.success ? parsed.data : DEFAULT_INVOICING_SETTINGS;
+  }
+
+  async updateInvoicing(actor: Principal, dto: InvoicingSettingsDto, meta: RequestMeta): Promise<InvoicingSettingsDto> {
+    const before = await this.getInvoicing();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.systemSetting.upsert({
+        where: { key: INVOICING_SETTINGS_KEY },
+        create: { key: INVOICING_SETTINGS_KEY, value: dto as Prisma.InputJsonValue, description: 'Invoice payment details and defaults', updatedById: actor.userId },
+        update: { value: dto as Prisma.InputJsonValue, updatedById: actor.userId },
+      });
+      await this.audit.record({ tx, actor, meta, action: 'settings.invoicing.update', resourceType: 'system_setting', resourceId: INVOICING_SETTINGS_KEY, before, after: dto });
     });
     return dto;
   }

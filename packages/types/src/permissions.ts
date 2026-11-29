@@ -24,6 +24,8 @@ export const PERMISSIONS = {
   'leads.manage': 'Create and update leads',
   'gst_credentials.read': 'View GST portal client logins and copy their passwords',
   'gst_credentials.manage': 'Add, edit and delete GST portal client logins',
+  'applications.read': 'View service applications made on behalf of customers',
+  'applications.manage': 'Apply for services on behalf of customers and update their status',
   'clients.read': 'View clients',
   'clients.create': 'Create clients',
   'clients.update': 'Update clients',
@@ -131,7 +133,8 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
     permissions: [
       'users.read', 'roles.read', 'settings.read', 'audit.read', 'integrations.read',
       'catalogue.read', 'catalogue.manage',
-      'leads.read', 'leads.manage', 'clients.read', 'clients.create', 'clients.update', 'clients.merge',
+      'leads.read', 'leads.manage', 'applications.read', 'applications.manage',
+      'clients.read', 'clients.create', 'clients.update', 'clients.merge',
       'entities.read', 'entities.manage', 'entities.identifiers.read',
       'quotations.read', 'quotations.manage', 'quotations.discount.approve', 'orders.convert',
       'cases.read', 'cases.create', 'cases.assign', 'cases.transition', 'cases.reopen', 'cases.bulk',
@@ -150,6 +153,7 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
     description: 'Case allocation, task queues, deadlines, escalations and quality review.',
     permissions: [
       'users.read', 'catalogue.read', 'clients.read', 'entities.read',
+      'applications.read', 'applications.manage', 'invoices.read', 'invoices.issue',
       'quotations.read', 'orders.convert',
       'cases.read', 'cases.create', 'cases.assign', 'cases.transition', 'cases.reopen', 'cases.bulk',
       'tasks.read', 'tasks.manage',
@@ -164,7 +168,8 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
     name: 'Sales Executive',
     description: 'Leads, follow-ups, quotations and assigned client details.',
     permissions: [
-      'catalogue.read', 'leads.read', 'leads.manage', 'clients.read', 'clients.create', 'clients.update',
+      'catalogue.read', 'leads.read', 'leads.manage', 'applications.read', 'applications.manage', 'invoices.read', 'invoices.issue',
+      'clients.read', 'clients.create', 'clients.update',
       'entities.read', 'quotations.read', 'quotations.manage', 'communications.send',
       'reports.sales.read', 'knowledge.read',
     ],
@@ -195,7 +200,7 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
     name: 'Finance Executive',
     description: 'Invoices, receipts, payments, allocations, approved refunds and receivables.',
     permissions: [
-      'clients.read', 'entities.read', 'quotations.read', 'cases.read',
+      'clients.read', 'entities.read', 'quotations.read', 'cases.read', 'applications.read',
       'invoices.read', 'invoices.issue', 'invoices.adjust', 'payments.record', 'payments.allocate',
       'refunds.request', 'expenses.manage', 'communications.send', 'reports.finance.read',
     ],

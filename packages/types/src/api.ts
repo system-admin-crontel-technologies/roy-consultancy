@@ -241,3 +241,95 @@ export interface GstCredential {
   createdAt: string;
   updatedAt: string;
 }
+
+// ---------------------------------------------------------------- service applications & invoices
+
+export type ApplicationStatus = 'SUBMITTED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+export type InvoiceStatus = 'ISSUED' | 'PAID' | 'CANCELLED';
+/** NONE = without GST; INTRA_STATE = CGST + SGST; INTER_STATE = IGST */
+export type InvoiceTaxMode = 'NONE' | 'INTRA_STATE' | 'INTER_STATE';
+export type DeliveryStatus = 'NOT_SENT' | 'SENT' | 'FAILED';
+
+export interface InvoiceLineSummary {
+  description: string;
+  amountMinor: number;
+  taxable: boolean;
+}
+
+export interface InvoiceParty {
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  addressLines?: string[];
+  legalName?: string | null;
+  gstin?: string | null;
+}
+
+export interface InvoiceSummary {
+  id: string;
+  number: string;
+  issueDate: string;
+  dueDate: string | null;
+  currency: string;
+  taxMode: InvoiceTaxMode;
+  taxRateBps: number;
+  subtotalMinor: number;
+  taxableMinor: number;
+  cgstMinor: number;
+  sgstMinor: number;
+  igstMinor: number;
+  totalMinor: number;
+  status: InvoiceStatus;
+  paidAt: string | null;
+  cancelledAt: string | null;
+  seller: InvoiceParty;
+  customer: InvoiceParty;
+  notes: string | null;
+  lines: InvoiceLineSummary[];
+  whatsappStatus: DeliveryStatus;
+  whatsappSentAt: string | null;
+  whatsappError: string | null;
+  /** Same-origin path of the customer-facing PDF (unauthenticated, unguessable token) */
+  publicPdfPath: string;
+}
+
+export interface ServiceApplicationSummary {
+  id: string;
+  reference: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string | null;
+  customerAddress: string | null;
+  customerGstin: string | null;
+  serviceId: string | null;
+  serviceName: string;
+  notes: string | null;
+  status: ApplicationStatus;
+  createdAt: string;
+  updatedAt: string;
+  createdBy: { id: string; fullName: string } | null;
+  invoice: InvoiceSummary | null;
+}
+
+export interface WhatsAppSendResult {
+  sent: boolean;
+  /** Set when the Cloud API is not configured or rejected the message */
+  error: string | null;
+  invoice: InvoiceSummary;
+}
+
+export interface ApplicationFormOptions {
+  whatsappConfigured: boolean;
+  defaultGstRatePercent: number;
+  /** Organisation GSTIN from Settings; a tax invoice should not be issued without it */
+  sellerGstin: string | null;
+  /** True when Settings lacks the address or phone printed on invoices */
+  sellerProfileIncomplete: boolean;
+  services: {
+    id: string;
+    name: string;
+    category: string;
+    price: { professionalFeeMinor: number; governmentFeeMinor: number; thirdPartyChargesMinor: number; taxRateBps: number } | null;
+  }[];
+}

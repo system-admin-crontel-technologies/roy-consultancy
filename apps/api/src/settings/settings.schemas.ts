@@ -40,3 +40,15 @@ export const updateSequenceSchema = z
   })
   .strict();
 export type UpdateSequenceDto = z.infer<typeof updateSequenceSchema>;
+
+export const invoicingSettingsSchema = z
+  .object({
+    /** Printed under the totals, e.g. bank account, IFSC and UPI ID. */
+    paymentInstructions: z.string().trim().max(1000).default(''),
+    /** Printed at the bottom of every invoice. */
+    footerNote: z.string().trim().max(500).default(''),
+    /** Pre-filled GST rate when staff choose "with GST" and the service has no rate. */
+    defaultGstRatePercent: z.number().min(0).max(40).default(18),
+  })
+  .strict();
+export type InvoicingSettingsDto = z.infer<typeof invoicingSettingsSchema>;

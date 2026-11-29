@@ -40,6 +40,14 @@ export const envSchema = z.object({
   /** 32-byte key, base64 encoded, for encrypting stored third-party passwords. Generate: openssl rand -base64 32 */
   CREDENTIALS_ENCRYPTION_KEY: z.string().optional(),
 
+  /** WhatsApp Cloud API (Meta). All optional: without a token and phone number ID, invoices are not sent automatically. */
+  WHATSAPP_ACCESS_TOKEN: z.string().optional(),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+  /** Approved message template with a DOCUMENT header and 4 body variables (customer, service, invoice no., amount). */
+  WHATSAPP_INVOICE_TEMPLATE: z.string().default('invoice_issued'),
+  WHATSAPP_TEMPLATE_LANGUAGE: z.string().default('en'),
+  WHATSAPP_API_VERSION: z.string().default('v23.0'),
+
   CLAMAV_HOST: z.string().optional(),
   CLAMAV_PORT: z.coerce.number().int().default(3310),
 });

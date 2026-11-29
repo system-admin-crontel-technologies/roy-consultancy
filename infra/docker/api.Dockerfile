@@ -32,6 +32,7 @@ COPY --from=build /repo/packages/types/package.json ./packages/types/package.jso
 COPY --from=build /repo/packages/types/dist ./packages/types/dist
 COPY --from=build /repo/apps/api/package.json ./apps/api/package.json
 COPY --from=build /repo/apps/api/dist ./apps/api/dist
+COPY --from=build /repo/apps/api/assets ./apps/api/assets
 COPY --from=build /repo/apps/api/prisma ./apps/api/prisma
 COPY --from=build /repo/apps/api/prisma.config.ts ./apps/api/prisma.config.ts
 COPY --from=build /repo/apps/api/src/generated ./apps/api/src/generated

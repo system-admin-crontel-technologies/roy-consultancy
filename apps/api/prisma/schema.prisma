@@ -43,15 +43,15 @@ model User {
   createdById       String?    @db.Uuid
   updatedById       String?    @db.Uuid
 
-  department   Department? @relation(fields: [departmentId], references: [id])
-  manager      User?       @relation("UserManager", fields: [managerId], references: [id])
-  reports      User[]      @relation("UserManager")
-  roles        UserRole[]
-  sessions     Session[]
-  tokens       UserToken[]
-  authEvents   AuthEvent[]
-  auditEvents  AuditLog[]  @relation("AuditActor")
-  ownedServices Service[]  @relation("ServiceOwner")
+  department    Department? @relation(fields: [departmentId], references: [id])
+  manager       User?       @relation("UserManager", fields: [managerId], references: [id])
+  reports       User[]      @relation("UserManager")
+  roles         UserRole[]
+  sessions      Session[]
+  tokens        UserToken[]
+  authEvents    AuthEvent[]
+  auditEvents   AuditLog[]  @relation("AuditActor")
+  ownedServices Service[]   @relation("ServiceOwner")
 
   @@index([status])
   @@index([departmentId])
@@ -390,7 +390,7 @@ model ServiceVersion {
   createdAt              DateTime    @default(now())
   createdById            String?     @db.Uuid
 
-  service Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  service Service       @relation(fields: [serviceId], references: [id], onDelete: Cascade)
   price   ServicePrice?
 
   @@unique([serviceId, versionNumber])
@@ -469,4 +469,122 @@ model GstCredential {
 
   @@index([clientName])
   @@map("gst_credentials")
+}
+
+// ---------------------------------------------------------------------------
+// Service applications (admin applies for a service on a customer's behalf) and invoices
+// ---------------------------------------------------------------------------
+
+enum ApplicationStatus {
+  SUBMITTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+/// A service applied for by staff on behalf of a customer (no customer-side booking yet).
+/// Customer details are stored on the application until the CRM/clients module exists.
+model ServiceApplication {
+  id               String            @id @default(uuid()) @db.Uuid
+  reference        String            @unique
+  customerName     String
+  /// WhatsApp number in international format, digits only (e.g. 919051637505)
+  customerPhone    String
+  customerEmail    String?
+  customerAddress  String?
+  customerGstin    String?
+  serviceId        String?           @db.Uuid
+  serviceVersionId String?           @db.Uuid
+  /// Snapshot of the service name as applied (also used when no catalogue service is picked)
+  serviceName      String
+  notes            String?
+  status           ApplicationStatus @default(SUBMITTED)
+  createdById      String?           @db.Uuid
+  updatedById      String?           @db.Uuid
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  invoice Invoice?
+
+  @@index([status, createdAt])
+  @@index([customerPhone])
+  @@index([customerName])
+  @@map("service_applications")
+}
+
+enum InvoiceStatus {
+  ISSUED
+  PAID
+  CANCELLED
+}
+
+/// NONE = invoice without GST; INTRA_STATE = CGST + SGST; INTER_STATE = IGST.
+enum InvoiceTaxMode {
+  NONE
+  INTRA_STATE
+  INTER_STATE
+}
+
+enum DeliveryStatus {
+  NOT_SENT
+  SENT
+  FAILED
+}
+
+/// Money in paise. Seller and customer details are snapshotted at issue so later edits to
+/// settings or the application never change an issued invoice.
+model Invoice {
+  id                String         @id @default(uuid()) @db.Uuid
+  number            String         @unique
+  applicationId     String         @unique @db.Uuid
+  issueDate         DateTime       @db.Date
+  dueDate           DateTime?      @db.Date
+  currency          String         @default("INR")
+  taxMode           InvoiceTaxMode @default(NONE)
+  /// GST rate in basis points (1800 = 18%), applied to taxable lines; 0 when taxMode is NONE
+  taxRateBps        Int            @default(0)
+  subtotalMinor     Int
+  taxableMinor      Int            @default(0)
+  cgstMinor         Int            @default(0)
+  sgstMinor         Int            @default(0)
+  igstMinor         Int            @default(0)
+  totalMinor        Int
+  status            InvoiceStatus  @default(ISSUED)
+  paidAt            DateTime?
+  cancelledAt       DateTime?
+  /// { name, legalName, addressLines, phone, email, gstin }
+  seller            Json
+  /// { name, phone, email, address, gstin }
+  customer          Json
+  notes             String?
+  /// Random token for the unauthenticated PDF link sent to the customer
+  publicToken       String         @unique
+  whatsappStatus    DeliveryStatus @default(NOT_SENT)
+  whatsappSentAt    DateTime?
+  whatsappMessageId String?
+  whatsappError     String?
+  createdById       String?        @db.Uuid
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  application ServiceApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  lines       InvoiceLine[]
+
+  @@index([status, issueDate])
+  @@map("invoices")
+}
+
+model InvoiceLine {
+  id          String  @id @default(uuid()) @db.Uuid
+  invoiceId   String  @db.Uuid
+  position    Int
+  description String
+  amountMinor Int
+  /// Government fees paid as pure agent are usually not taxable; staff decide per line
+  taxable     Boolean @default(true)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@unique([invoiceId, position])
+  @@map("invoice_lines")
 }

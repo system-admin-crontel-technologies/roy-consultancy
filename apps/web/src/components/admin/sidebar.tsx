@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Briefcase, Inbox, KeyRound, LayoutDashboard, Menu, Plug, Settings, ShieldCheck, UserCircle, Users, X } from "lucide-react";
+import { Activity, Briefcase, FileText, Inbox, KeyRound, LayoutDashboard, Menu, Plug, Settings, ShieldCheck, UserCircle, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,6 +11,7 @@ const NAV = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/roles", label: "Roles & permissions", icon: ShieldCheck },
   { href: "/admin/catalogue", label: "Service catalogue", icon: Briefcase },
+  { href: "/admin/applications", label: "Service applications", icon: FileText },
   { href: "/admin/enquiries", label: "Website enquiries", icon: Inbox },
   { href: "/admin/gst-credentials", label: "GST credentials", icon: KeyRound },
   { href: "/admin/settings", label: "Settings", icon: Settings },

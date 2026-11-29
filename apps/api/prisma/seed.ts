@@ -51,6 +51,7 @@ async function seedSequences() {
     { key: 'LEAD', label: 'Lead reference', prefix: 'LD', resetPolicy: SequenceResetPolicy.NEVER },
     { key: 'CLIENT', label: 'Client code', prefix: 'CL', resetPolicy: SequenceResetPolicy.NEVER },
     { key: 'QUOTATION', label: 'Quotation number', prefix: 'QT', resetPolicy: SequenceResetPolicy.FINANCIAL_YEAR },
+    { key: 'APPLICATION', label: 'Service application reference', prefix: 'APP', resetPolicy: SequenceResetPolicy.FINANCIAL_YEAR },
     { key: 'ORDER', label: 'Service order number', prefix: 'SO', resetPolicy: SequenceResetPolicy.FINANCIAL_YEAR },
     { key: 'CASE', label: 'Case reference', prefix: 'CS', resetPolicy: SequenceResetPolicy.FINANCIAL_YEAR },
     { key: 'OBLIGATION', label: 'Obligation reference', prefix: 'OB', resetPolicy: SequenceResetPolicy.FINANCIAL_YEAR },

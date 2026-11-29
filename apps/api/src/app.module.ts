@@ -6,6 +6,7 @@ import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { LoggerModule } from 'nestjs-pino';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
+import { ApplicationsModule } from './applications/applications.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogueModule } from './catalogue/catalogue.module.js';
@@ -56,6 +57,7 @@ import { UsersModule } from './users/users.module.js';
     CatalogueModule,
     EnquiriesModule,
     GstCredentialsModule,
+    ApplicationsModule,
     OverviewModule,
     HealthModule,
   ],
