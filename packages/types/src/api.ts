@@ -333,3 +333,71 @@ export interface ApplicationFormOptions {
     price: { professionalFeeMinor: number; governmentFeeMinor: number; thirdPartyChargesMinor: number; taxRateBps: number } | null;
   }[];
 }
+
+// ---------------------------------------------------------------- GST sales reports (marketplace uploads)
+
+/** Tax totals for a group of report lines. Amounts are in paise. */
+export interface GstTaxTotals {
+  lines: number;
+  quantity: number;
+  taxableMinor: number;
+  igstMinor: number;
+  cgstMinor: number;
+  /** SGST or UTGST */
+  sgstMinor: number;
+  cessMinor: number;
+  /** IGST + CGST + SGST + cess */
+  totalTaxMinor: number;
+}
+
+/**
+ * One place-of-supply state (the customer's delivery state).
+ * `returns` holds amounts given back to buyers as positive numbers: returns and cancellations,
+ * less any returns that were later cancelled.
+ */
+export interface GstStateTotals {
+  state: string;
+  /** Two-digit GST state code; null when the report used a name we do not recognise */
+  stateCode: string | null;
+  sales: GstTaxTotals;
+  returns: GstTaxTotals;
+}
+
+export interface GstinReportSection {
+  gstin: string;
+  /** Registration state from the first two digits of the GSTIN */
+  gstinState: string | null;
+  sales: GstTaxTotals;
+  returns: GstTaxTotals;
+  /** How the returns figure is made up, by the report's event sub type (Return, Cancellation, Return Cancellation…). Signed as in the report. */
+  returnBreakdown: { subType: string; totals: GstTaxTotals }[];
+  states: GstStateTotals[];
+}
+
+export type GstReportSource = 'FLIPKART_SALES_REPORT';
+
+export interface GstSalesReportSummary {
+  id: string;
+  /** Free label, usually the client's name */
+  label: string | null;
+  fileName: string;
+  source: GstReportSource;
+  /** Earliest and latest buyer invoice dates in the file (YYYY-MM-DD) */
+  periodFrom: string | null;
+  periodTo: string | null;
+  gstins: string[];
+  /** Data lines read from the sheet */
+  rowCount: number;
+  /** Lines that were neither a sale nor a return */
+  skippedRows: number;
+  salesTaxMinor: number;
+  returnsTaxMinor: number;
+  createdBy: { id: string; fullName: string } | null;
+  createdAt: string;
+}
+
+export interface GstSalesReportDetail extends GstSalesReportSummary {
+  sheetName: string;
+  sections: GstinReportSection[];
+  skipped: { reason: string; count: number }[];
+}

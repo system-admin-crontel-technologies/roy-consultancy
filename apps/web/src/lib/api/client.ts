@@ -30,8 +30,9 @@ export async function api<T = void>(path: string, options: Options = {}): Promis
   const doFetch = () =>
     fetch(`/api/v1${path}`, {
       method: options.method ?? (options.body !== undefined ? "POST" : "GET"),
-      headers: { accept: "application/json", ...(options.body !== undefined ? { "content-type": "application/json" } : {}) },
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      // FormData (file uploads) sets its own multipart content-type with the boundary.
+      headers: { accept: "application/json", ...(options.body !== undefined && !(options.body instanceof FormData) ? { "content-type": "application/json" } : {}) },
+      body: options.body instanceof FormData ? options.body : options.body !== undefined ? JSON.stringify(options.body) : undefined,
       credentials: "same-origin",
       signal: options.signal,
     });

@@ -15,6 +15,7 @@ import { EnquiriesModule } from './enquiries/enquiries.module.js';
 import { CorrelationIdMiddleware } from './common/middleware/correlation-id.middleware.js';
 import { validateEnv } from './config/env.js';
 import { GstCredentialsModule } from './gst-credentials/gst-credentials.module.js';
+import { GstReportsModule } from './gst-reports/gst-reports.module.js';
 import { HealthModule } from './health/health.module.js';
 import { IntegrationsModule } from './integrations/integrations.module.js';
 import { MailModule } from './mail/mail.module.js';
@@ -57,6 +58,7 @@ import { UsersModule } from './users/users.module.js';
     CatalogueModule,
     EnquiriesModule,
     GstCredentialsModule,
+    GstReportsModule,
     ApplicationsModule,
     OverviewModule,
     HealthModule,

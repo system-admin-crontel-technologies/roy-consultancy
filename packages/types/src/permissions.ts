@@ -26,6 +26,8 @@ export const PERMISSIONS = {
   'gst_credentials.manage': 'Add, edit and delete GST portal client logins',
   'applications.read': 'View service applications made on behalf of customers',
   'applications.manage': 'Apply for services on behalf of customers and update their status',
+  'gst_reports.read': 'View state-wise GST summaries of uploaded marketplace sales reports',
+  'gst_reports.upload': 'Upload and delete marketplace sales reports',
   'clients.read': 'View clients',
   'clients.create': 'Create clients',
   'clients.update': 'Update clients',
@@ -133,7 +135,7 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
     permissions: [
       'users.read', 'roles.read', 'settings.read', 'audit.read', 'integrations.read',
       'catalogue.read', 'catalogue.manage',
-      'leads.read', 'leads.manage', 'applications.read', 'applications.manage',
+      'leads.read', 'leads.manage', 'applications.read', 'applications.manage', 'gst_reports.read', 'gst_reports.upload',
       'clients.read', 'clients.create', 'clients.update', 'clients.merge',
       'entities.read', 'entities.manage', 'entities.identifiers.read',
       'quotations.read', 'quotations.manage', 'quotations.discount.approve', 'orders.convert',
@@ -202,7 +204,7 @@ export const ROLE_TEMPLATES: RoleTemplate[] = [
     permissions: [
       'clients.read', 'entities.read', 'quotations.read', 'cases.read', 'applications.read',
       'invoices.read', 'invoices.issue', 'invoices.adjust', 'payments.record', 'payments.allocate',
-      'refunds.request', 'expenses.manage', 'communications.send', 'reports.finance.read',
+      'refunds.request', 'expenses.manage', 'communications.send', 'reports.finance.read', 'gst_reports.read', 'gst_reports.upload',
     ],
   },
   {

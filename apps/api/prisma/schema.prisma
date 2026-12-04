@@ -588,3 +588,34 @@ model InvoiceLine {
   @@unique([invoiceId, position])
   @@map("invoice_lines")
 }
+
+// ---------------------------------------------------------------------------
+// GST sales reports (marketplace sales reports uploaded by staff, summarised state-wise)
+// ---------------------------------------------------------------------------
+
+/// Only the computed summary is kept; the uploaded workbook itself is not stored.
+model GstSalesReport {
+  id              String    @id @default(uuid()) @db.Uuid
+  /// Free label, usually the client's name
+  label           String?
+  fileName        String
+  fileSizeBytes   Int
+  /// Report layout the file was read as, e.g. FLIPKART_SALES_REPORT
+  source          String
+  sheetName       String
+  periodFrom      DateTime? @db.Date
+  periodTo        DateTime? @db.Date
+  gstins          String[]
+  rowCount        Int
+  skippedRows     Int
+  salesTaxMinor   BigInt
+  returnsTaxMinor BigInt
+  /// { sections: GstinReportSection[], skipped: { reason, count }[] } (see @roy/types)
+  summary         Json
+  createdById     String?   @db.Uuid
+  createdAt       DateTime  @default(now())
+
+  @@index([createdAt])
+  @@index([label])
+  @@map("gst_sales_reports")
+}
